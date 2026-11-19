@@ -1,2 +1,3 @@
-credito.tasa-anual-default: 42.3
-credito.plazo-maximo-meses: 48
+credito:
+  tasa-anual-default: 42.3
+  plazo-maximo-meses: 48

@@ -1,1 +1,3 @@
-credito.simulador.modo-debug: true
+credito:
+  simulador.modo-debug: true
+  tasa-anual-default: 35.0

@@ -1,1 +1,4 @@
-app.moneda: MXN
+app:
+  moneda: MXN
+credito:
+  tasa-anual-default: 99.9
