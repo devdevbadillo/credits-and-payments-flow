@@ -1,0 +1,13 @@
+services:
+  discovery-server:
+    build:
+        context: ./discovery-server
+    ports:
+      - "8761:8761"
+  config-server:
+    build:
+        context: ./config-server
+    ports:
+      - "8888:8888"
+    environment:
+        - CONFIG_REPO_URI=https://github.com/devdevbadillo/credits-and-payments-flow.git
