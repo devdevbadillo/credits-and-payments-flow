@@ -4,8 +4,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.config.server.EnableConfigServer;
 
-/*
-    Clase principal para la centralización de la configuración vía Git para el proyecto "credits-and-payments"
+/**
+ * Centralized configuration server backed by the {@code config-repo} folder of this Git repository.
  */
 @SpringBootApplication
 @EnableConfigServer

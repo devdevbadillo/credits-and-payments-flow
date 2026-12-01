@@ -9,8 +9,10 @@
        <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.creditsandpayments</groupId>
-    <artifactId>clientes</artifactId>
+    <artifactId>customers</artifactId>
     <version>0.0.1-SNAPSHOT</version>
+    <name>customers</name>
+    <description>Customer onboarding and lookup service</description>
     <properties>
        <java.version>21</java.version>
        <spring-cloud.version>2025.1.4</spring-cloud.version>
@@ -20,7 +22,6 @@
           <groupId>org.springframework.boot</groupId>
           <artifactId>spring-boot-starter-webmvc</artifactId>
        </dependency>
-       <!-- Nuevo: Bean Validation para @Valid en requests y @Validated en propiedades -->
        <dependency>
           <groupId>org.springframework.boot</groupId>
           <artifactId>spring-boot-starter-validation</artifactId>
@@ -39,7 +40,6 @@
           <artifactId>spring-boot-starter-webmvc-test</artifactId>
           <scope>test</scope>
        </dependency>
-       <!-- Nuevo: JUnit 5, AssertJ y ApplicationContextRunner para las pruebas -->
        <dependency>
           <groupId>org.springframework.boot</groupId>
           <artifactId>spring-boot-starter-test</artifactId>
