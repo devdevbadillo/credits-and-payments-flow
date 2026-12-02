@@ -4,6 +4,7 @@ services:
         context: ./discovery-server
     ports:
       - "8761:8761"
+
   config-server:
     build:
         context: ./config-server
@@ -11,3 +12,37 @@ services:
       - "8888:8888"
     environment:
         - CONFIG_REPO_URI=https://github.com/devdevbadillo/credits-and-payments-flow.git
+
+  customers:
+    build:
+      context: ./customers
+    ports:
+      - "8081:8081"
+    depends_on:
+      - discovery-server
+      - config-server
+    restart: on-failure:5
+    environment:
+      - CONFIG_SERVER_URL=http://config-server:8888
+      - EUREKA_URL=http://discovery-server:8761/eureka/
+
+  credits:
+    build:
+      context: ./credits
+    depends_on:
+      - config-server
+      - discovery-server
+    restart: on-failure:5
+    environment:
+      - CONFIG_SERVER_URL=http://config-server:8888
+      - EUREKA_URL=http://discovery-server:8761/eureka/
+
+  gateway:
+    build:
+      context: ./gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - discovery-server
+    environment:
+      - EUREKA_URL=http://discovery-server:8761/eureka/

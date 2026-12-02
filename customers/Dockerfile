@@ -3,7 +3,7 @@ WORKDIR /app
 COPY mvnw pom.xml ./
 COPY .mvn .mvn
 
-RUN --mount=type=cache,target=/root/.m2,sharing=locked ["./mvnw", "-DskipTests", "package"]
+RUN --mount=type=cache,target=/root/.m2,sharing=locked ["./mvnw", "dependency:go-offline"]
 
 COPY src ./src
 
