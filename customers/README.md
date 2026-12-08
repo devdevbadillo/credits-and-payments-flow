@@ -14,9 +14,10 @@ cd customers
 ```
 
 - Port: `8081`.
-- Requires `config-server` (startup dependency) and `discovery-server` (to be found by other services).
+- Requires `config-server` and `postgres` (startup dependencies) and `discovery-server` (to be found by other services).
+- Standalone runs need `CUSTOMERS_DB_PASSWORD` in the environment and PostgreSQL on `localhost:5432` (for example, `docker compose up postgres`).
 
-**Persistence is in memory** and preloaded with three customers. Each instance has its own data, so **run a single instance when creating customers** until a shared database is introduced.
+**The repository is still in memory** and preloaded with three customers: each instance has its own data, so **run a single instance when creating customers**. The `customers` database and its schema already exist (Flyway runs `V1__create_customers.sql` on startup); moving the repository to the database is the next step.
 
 ## Configuration
 
@@ -39,6 +40,10 @@ Startup retries use Spring Retry and `spring-boot-starter-aspectj` (Spring Cloud
 | Property | Source | Value |
 | --- | --- | --- |
 | `customers.onboarding.minimum-age` | `config-repo/customers.yml` | `18` |
+| `spring.datasource.url` | `config-repo/customers.yml` | `${CUSTOMERS_DB_URL:jdbc:postgresql://localhost:5432/customers}` |
+| `spring.datasource.username` | `config-repo/customers.yml` | `customers_app` |
+| `spring.datasource.password` | `config-repo/customers.yml` | `${CUSTOMERS_DB_PASSWORD}` (no default: environment only) |
+| `spring.datasource.hikari.maximum-pool-size` | `config-repo/customers.yml` | `5` |
 | `eureka.client.service-url.defaultZone` | `config-repo/application.yml` | `${EUREKA_URL:http://localhost:8761/eureka/}` |
 | `eureka.instance.prefer-ip-address` | `config-repo/application.yml` | `true` |
 
@@ -50,6 +55,8 @@ Startup retries use Spring Retry and `spring-boot-starter-aspectj` (Spring Cloud
 | --- | --- | --- |
 | `CONFIG_SERVER_URL` | `http://localhost:8888` | `http://config-server:8888` |
 | `EUREKA_URL` | `http://localhost:8761/eureka/` | `http://discovery-server:8761/eureka/` |
+| `CUSTOMERS_DB_URL` | `jdbc:postgresql://localhost:5432/customers` | `jdbc:postgresql://postgres:5432/customers` |
+| `CUSTOMERS_DB_PASSWORD` | none (required) | From `.env` |
 | `JAVA_TOOL_OPTIONS` | none | `-XX:MaxRAMPercentage=60` |
 
 ## Endpoints
