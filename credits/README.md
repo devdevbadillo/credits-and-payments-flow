@@ -1,69 +1,79 @@
 # credits
 
-Credit origination. Currently provides loan simulation with fixed monthly payments.
+Credit origination for the credits-and-payments system. Today it offers fixed-payment credit simulations.
 
-## Running locally
+## How to run
 
-| Item | Value |
-| --- | --- |
-| Port | `8090` |
-| Requires | `config-server` (8888), `discovery-server` (8761) and at least one `customers` instance |
-| Configuration | `config-repo/credits.yml`, `config-repo/credits-dev.yml` (profile `dev`) |
+**With Docker Compose** (recommended), from the repository root: see the [root README](../README.md). In Compose, `credits` publishes no port: call it through the gateway (`http://localhost:8080/credits/...`).
 
-The service fails fast on startup if the Config Server is unreachable or if a required property is missing.
+**Standalone:**
+
+```bash
+cd credits
+./mvnw spring-boot:run
+```
+
+- Port: `8090`.
+- Requires `config-server` (startup dependency), `discovery-server` and at least one `customers` instance.
 
 ## Configuration
 
-| Property | Description | Default | `dev` |
-| --- | --- | --- | --- |
-| `credits.simulation.annual-rate` | Nominal annual interest rate (`0.24` = 24%) | `0.24` | `0.40` |
+### Local (`src/main/resources/application.yaml`)
+
+Everything needed to *reach* Config Server lives here (see ADR-004).
+
+| Property | Value | Purpose |
+| --- | --- | --- |
+| `spring.application.name` | `credits` | Name used by Config Server and Eureka |
+| `server.port` | `8090` | |
+| `spring.config.import` | `configserver:${CONFIG_SERVER_URL:http://localhost:8888}` | Fail fast: no `optional:` prefix |
+| `spring.cloud.config.fail-fast` | `true` | Required for startup retries |
+| `spring.threads.virtual.enabled` | `true` | One virtual thread per request in Tomcat (and for `@Async`/`@Scheduled`). Requires Java 25 (see ADR-005) |
+
+Startup retries use Spring Retry and `spring-boot-starter-aspectj` (Spring Cloud Config 5.0.x). Defaults: 6 attempts, 1 s initial backoff, ×1.1 multiplier.
+
+### From Config Server
+
+| Property | Source | Value |
+| --- | --- | --- |
+| `credits.simulation.annual-rate` | `config-repo/credits.yml` / `credits-dev.yml` | `0.24` (`0.40` with the `dev` profile) |
+| `eureka.client.service-url.defaultZone` | `config-repo/application.yml` | `${EUREKA_URL:http://localhost:8761/eureka/}` |
+| `eureka.instance.prefer-ip-address` | `config-repo/application.yml` | `true` |
+
+### Environment variables
+
+| Variable | Default | In Compose |
+| --- | --- | --- |
+| `CONFIG_SERVER_URL` | `http://localhost:8888` | `http://config-server:8888` |
+| `EUREKA_URL` | `http://localhost:8761/eureka/` | `http://discovery-server:8761/eureka/` |
+| `JAVA_TOOL_OPTIONS` | none | `-XX:MaxRAMPercentage=60` |
 
 ## Dependencies
 
-| Service | Call | Resolved through |
+| Dependency | How it is called | Used for |
 | --- | --- | --- |
-| `customers` | `GET /customers/{id}` | Eureka, client-side load balancing (`http://customers`) |
+| `customers` | HTTP Interface (`@GetExchange`) over a `@LoadBalanced` `RestClient` with base URL `http://customers`, resolved through Eureka | Fetching the customer's name and validating that the customer exists |
 
 ## Endpoints
 
-### `POST /credits/simulations`
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| `POST` | `/credits/simulations` | `{ "customerId": 3, "amount": 100000, "termMonths": 12 }` | `{ customerId, customerName, amount, termMonths, annualRate, monthlyPayment }` |
 
-Simulates a loan with fixed monthly payments: `payment = amount × r / (1 − (1 + r)^−n)`, where `r` is the monthly rate and `n` the term in months. The payment is rounded to cents (`HALF_UP`).
-
-```json
-{ "customerId": 1, "amount": 100000, "termMonths": 12 }
-```
-
-Returns `200 OK` (a simulation is calculated, not stored):
-
-```json
-{
-  "customerId": 1,
-  "customerName": "Ana López",
-  "amount": 100000,
-  "termMonths": 12,
-  "annualRate": 0.24,
-  "monthlyPayment": 9455.96
-}
-```
+The monthly payment uses the fixed-payment formula `amount × r / (1 − (1 + r)^−n)`, with `r` the monthly rate and `n` the term in months, computed with `BigDecimal` (`DECIMAL64`) and rounded `HALF_UP` to cents.
 
 ## Errors
 
-Error responses follow RFC 9457 (`ProblemDetail`). See ADR-002 for the cross-service rules.
+All errors use `ProblemDetail` (RFC 9457), following ADR-002. Failures of `customers` are translated at the client boundary (`SimulationService.fetchCustomer`).
 
-| Status | When | Origin | `detail` example |
-| --- | --- | --- | --- |
-| `400 Bad Request` | Missing or invalid fields (`customerId` missing, `amount` not positive, `termMonths` < 1) | Request validation | Validation message |
-| `422 Unprocessable Content` | The referenced customer does not exist | `customers` responds `404` | `Customer not found with ID: 99` |
-| `503 Service Unavailable` | `customers` cannot serve the request | Connection refused or timeout, `customers` responds `5xx`, or no `customers` instance is registered | `Customers service unavailable` |
-| `500 Internal Server Error` | Any other failure, including other `4xx` from `customers` (an integration bug on our side) | — | — |
-
-`503` errors are logged with their original cause; `422` errors are not logged because they are caller errors.
+| Situation | Status |
+| --- | --- |
+| Invalid request body | `400` |
+| `customers` answers `404` (the referenced customer does not exist) | `422` |
+| `customers` unavailable: connection refused, `5xx` answer, or no registered instances | `503` |
+| `customers` answers another `4xx` (an integration bug in `credits`) | `500` |
 
 ## Tests
 
-```bash
-./mvnw test
-```
-
-Tests do not need the Config Server, Eureka or `customers`: the customers client is mocked and the controller is tested with a standalone MockMvc.
+- `SimulationServiceTest`: the payment calculation and the error translation, including that a `400` from `customers` is not translated.
+- `SimulationControllerTest`: standalone MockMvc for `200`, `400`, `422` and `503`, without a Spring context.

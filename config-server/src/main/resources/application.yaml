@@ -1,6 +1,9 @@
 spring:
   application:
     name: config-server
+  threads:
+    virtual:
+      enabled: true
   cloud:
     config:
       server:

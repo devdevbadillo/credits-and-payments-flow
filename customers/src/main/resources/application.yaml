@@ -1,6 +1,9 @@
 spring:
   application:
     name: customers
+  threads:
+    virtual:
+      enabled: true
   config:
     import: configserver:${CONFIG_SERVER_URL:http://localhost:8888}
   cloud:

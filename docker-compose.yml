@@ -2,6 +2,9 @@ services:
   discovery-server:
     build:
         context: ./discovery-server
+    mem_limit: 512m
+    environment:
+      - JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=60
     ports:
       - "8761:8761"
 
@@ -10,14 +13,17 @@ services:
         context: ./config-server
     ports:
       - "8888:8888"
+    mem_limit: 512m
     environment:
         - CONFIG_REPO_URI=https://github.com/devdevbadillo/credits-and-payments-flow.git
+        - JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=60
 
   customers:
     build:
       context: ./customers
     ports:
       - "8081:8081"
+    mem_limit: 512m
     depends_on:
       - discovery-server
       - config-server
@@ -25,10 +31,12 @@ services:
     environment:
       - CONFIG_SERVER_URL=http://config-server:8888
       - EUREKA_URL=http://discovery-server:8761/eureka/
+      - JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=60
 
   credits:
     build:
       context: ./credits
+    mem_limit: 512m
     depends_on:
       - config-server
       - discovery-server
@@ -36,6 +44,7 @@ services:
     environment:
       - CONFIG_SERVER_URL=http://config-server:8888
       - EUREKA_URL=http://discovery-server:8761/eureka/
+      - JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=60
 
   gateway:
     build:
@@ -44,5 +53,7 @@ services:
       - "8080:8080"
     depends_on:
       - discovery-server
+    mem_limit: 512m
     environment:
       - EUREKA_URL=http://discovery-server:8761/eureka/
+      - JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=60

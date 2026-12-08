@@ -1,0 +1,74 @@
+# credits-and-payments-flow
+
+Practice system for a fictional credit and payments fintech, built to study cloud native Java: Java 25 with virtual threads, Spring Boot 4, Spring Cloud (Config Server, Eureka, Gateway), containers and, later, Kafka, Redis and Kubernetes.
+
+It is a monorepo with an independent Maven build per service (see ADR-001). Architecture decisions are recorded as ADRs; each service documents its own configuration, endpoints and errors in its `README`.
+
+## Services
+
+| Service | Port | Role | README |
+| --- | --- | --- | --- |
+| `config-server` | 8888 | Centralized configuration, served from `config-repo/` in this repository | [config-server](config-server/README.md) |
+| `discovery-server` | 8761 | Service registry (Eureka) | [discovery-server](discovery-server/README.md) |
+| `gateway` | 8080 | Single entry point for external clients | [gateway](gateway/README.md) |
+| `customers` | 8081 | Customer onboarding and lookup | [customers](customers/README.md) |
+| `credits` | 8090 | Credit simulation | [credits](credits/README.md) |
+
+## Run the whole system with Docker Compose
+
+Requires Docker with Compose v2. From the repository root:
+
+```bash
+docker compose up --build
+```
+
+- Images are built from source: each Dockerfile compiles the service with Maven inside Docker, so no local JDK is needed.
+- Maven dependencies are shared across builds through a BuildKit cache mount, so only the first build downloads them.
+- Startup order does not matter: clients retry fetching their configuration and the platform restarts them a limited number of times (see ADR-004). On a cold start it is normal to see `customers` or `credits` fail once and restart.
+
+Published ports:
+
+| Port | What |
+| --- | --- |
+| `8080` | Gateway: the only entry point for API calls |
+| `8761` | Eureka dashboard |
+| `8888` | Config Server (to inspect served configuration) |
+
+Try it:
+
+```bash
+curl -X POST http://localhost:8080/credits/simulations \
+  -H "Content-Type: application/json" \
+  -d '{"customerId": 3, "amount": 100000, "termMonths": 12}'
+```
+
+## Configuration
+
+- Config Server reads `config-repo/` from the **remote** Git repository (`CONFIG_REPO_URI`). Changes are only served after they are committed and pushed; running services pick them up after a restart.
+- **`config-repo/` must never contain secrets.** This repository is public.
+- Inside Compose, services find each other by service name through these environment variables:
+
+| Variable | Used by | Value in Compose |
+| --- | --- | --- |
+| `CONFIG_REPO_URI` | `config-server` | `https://github.com/devdevbadillo/credits-and-payments-flow.git` |
+| `CONFIG_SERVER_URL` | `customers`, `credits` | `http://config-server:8888` |
+| `EUREKA_URL` | `customers`, `credits`, `gateway` | `http://discovery-server:8761/eureka/` |
+| `JAVA_TOOL_OPTIONS` | all services | `-XX:MaxRAMPercentage=60` (with `mem_limit: 512m`) |
+
+Outside containers, every one of these falls back to a `localhost` default, so services can also run from the IDE.
+
+## Runtime
+
+- **Java 25** (LTS) in every service and Docker image (`eclipse-temurin:25-jdk` to build, `eclipse-temurin:25-jre` to run). Running a service outside Docker requires a local JDK 25.
+- **Virtual threads are enabled in every service** (`spring.threads.virtual.enabled: true` in each service's local configuration). Java 25 is required for this: since Java 24, blocking inside `synchronized` no longer pins the virtual thread to its carrier (see ADR-005).
+- Pinning is not fully gone: class initialization and native code still pin. The JFR event `jdk.VirtualThreadPinned` detects it.
+
+## Architecture decision records
+
+| ADR | Decision |
+| --- | --- |
+| ADR-001 | Monorepo with independent Maven builds per service |
+| ADR-002 | Error contract between services |
+| ADR-003 | Spring Cloud Gateway Server WebMVC as the entry point |
+| ADR-004 | Configuration and startup strategy in containers |
+| ADR-005 | Java 25 and virtual threads in every service |

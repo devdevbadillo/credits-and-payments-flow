@@ -6,24 +6,37 @@ Built on **Spring Cloud Gateway Server WebMVC** (servlet stack). See ADR-003 for
 
 ## How to run
 
+**With Docker Compose** (recommended), from the repository root: see the [root README](../README.md). In Compose, the gateway is the only service whose API port (`8080`) is published.
+
+**Standalone:**
+
 ```bash
 cd gateway
 ./mvnw spring-boot:run
 ```
 
 - Port: `8080`.
-- `discovery-server` (port `8761`) must be running for routing to work. The gateway **starts without it**, but every routed request fails until Eureka is back (see [Errors](#errors)).
+- `discovery-server` must be running for routing to work. The gateway **starts without it**, but every routed request fails until Eureka is back (see [Errors](#errors)).
 
 ## Configuration
 
-Configuration is **local** (`src/main/resources/application.yml`). The gateway does **not** use Config Server on purpose: it sits in front of every request, so any startup dependency it has becomes a startup dependency of the whole system.
+Configuration is **local** (`src/main/resources/application.yaml`). The gateway does **not** use Config Server on purpose: it sits in front of every request, so any startup dependency it has becomes a startup dependency of the whole system (see ADR-004).
 
 | Property | Value | Purpose |
 | --- | --- | --- |
 | `server.port` | `8080` | Public entry point |
 | `spring.application.name` | `gateway` | Name registered in Eureka |
-| `eureka.client.service-url.defaultZone` | `http://localhost:8761/eureka/` | Eureka location. Set explicitly because the gateway does not receive the shared `config-repo/application.yml` |
+| `eureka.client.service-url.defaultZone` | `${EUREKA_URL:http://localhost:8761/eureka/}` | Eureka location. Declared here because the gateway does not receive the shared `config-repo/application.yml` |
+| `eureka.instance.prefer-ip-address` | `true` | Register by IP, like every other service |
 | `spring.cloud.gateway.server.webmvc.routes` | see [Routes](#routes) | Route definitions |
+| `spring.threads.virtual.enabled` | `true` | One virtual thread per request in Tomcat. Requires Java 25 (see ADR-005) |
+
+### Environment variables
+
+| Variable | Default | In Compose |
+| --- | --- | --- |
+| `EUREKA_URL` | `http://localhost:8761/eureka/` | `http://discovery-server:8761/eureka/` |
+| `JAVA_TOOL_OPTIONS` | none | `-XX:MaxRAMPercentage=60` |
 
 ## Dependencies
 
