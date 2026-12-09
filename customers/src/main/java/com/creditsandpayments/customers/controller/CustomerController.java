@@ -6,6 +6,7 @@ import com.creditsandpayments.customers.model.Customer;
 import com.creditsandpayments.customers.service.CustomerService;
 import jakarta.validation.Valid;
 import java.net.URI;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -50,7 +51,7 @@ public class CustomerController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CustomerResponse> findById(@PathVariable Long id) {
+    public ResponseEntity<CustomerResponse> findById(@PathVariable UUID id) {
         Customer customer = customerService.findById(id);
         return ResponseEntity.ok()
                 .header(INSTANCE_HEADER, instancePort)

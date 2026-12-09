@@ -58,7 +58,7 @@ Startup retries use Spring Retry and `spring-boot-starter-aspectj` (Spring Cloud
 
 | Method | Path | Body | Response |
 | --- | --- | --- | --- |
-| `POST` | `/credits/simulations` | `{ "customerId": 3, "amount": 100000, "termMonths": 12 }` | `{ customerId, customerName, amount, termMonths, annualRate, monthlyPayment }` |
+| `POST` | `/credits/simulations` | `{ "customerId": "<customer UUID>", "amount": 100000, "termMonths": 12 }` | `{ customerId, customerName, amount, termMonths, annualRate, monthlyPayment }` |
 
 The monthly payment uses the fixed-payment formula `amount × r / (1 − (1 + r)^−n)`, with `r` the monthly rate and `n` the term in months, computed with `BigDecimal` (`DECIMAL64`) and rounded `HALF_UP` to cents.
 

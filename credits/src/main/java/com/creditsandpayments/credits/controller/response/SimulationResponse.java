@@ -2,12 +2,13 @@ package com.creditsandpayments.credits.controller.response;
 
 import com.creditsandpayments.credits.service.Simulation;
 import java.math.BigDecimal;
+import java.util.UUID;
 
 /**
  * Simulation representation exposed by the API.
  */
 public record SimulationResponse(
-        Long customerId,
+        UUID customerId,
         String customerName,
         BigDecimal amount,
         int termMonths,

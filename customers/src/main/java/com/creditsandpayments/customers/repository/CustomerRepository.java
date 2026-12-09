@@ -1,19 +1,18 @@
 package com.creditsandpayments.customers.repository;
 
 import com.creditsandpayments.customers.model.Customer;
-import java.time.LocalDate;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
- * Customer persistence boundary. Kept as an interface so a database-backed
- * implementation can replace the in-memory one.
+ * Customer persistence boundary.
  */
 public interface CustomerRepository {
 
     /**
-     * Stores a new customer and assigns its id.
+     * Stores a new customer. The id is already assigned by {@link Customer#generate}.
      */
-    Customer save(String fullName, LocalDate birthDate);
+    void save(Customer customer);
 
-    Optional<Customer> findById(Long id);
+    Optional<Customer> findById(UUID id);
 }

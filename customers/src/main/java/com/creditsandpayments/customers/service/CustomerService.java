@@ -8,6 +8,7 @@ import com.creditsandpayments.customers.service.exception.UnderageCustomerExcept
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
@@ -39,13 +40,15 @@ public class CustomerService {
         if (age < minimumAge) {
             throw new UnderageCustomerException(age, minimumAge);
         }
-        return repository.save(fullName, birthDate);
+        Customer customer = Customer.generate(fullName, birthDate);
+        repository.save(customer);
+        return customer;
     }
 
     /**
-     * @throws CustomerNotFoundException if the customer does not exist in this instance
+     * @throws CustomerNotFoundException if the customer does not exist
      */
-    public Customer findById(Long id) {
+    public Customer findById(UUID id) {
         return repository.findById(id)
                 .orElseThrow(() -> new CustomerNotFoundException(id));
     }

@@ -6,6 +6,7 @@ import com.creditsandpayments.credits.config.SimulationProperties;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
+import java.util.UUID;
 
 import com.creditsandpayments.credits.service.exception.CustomerNotFoundException;
 import com.creditsandpayments.credits.service.exception.CustomersUnavailableException;
@@ -34,7 +35,7 @@ public class SimulationService {
         this.simulationProperties = simulationProperties;
     }
 
-    public Simulation simulate(Long customerId, BigDecimal amount, int termMonths) {
+    public Simulation simulate(UUID customerId, BigDecimal amount, int termMonths) {
         CustomerDto customer = fetchCustomer(customerId);
         BigDecimal annualRate = simulationProperties.annualRate();
         BigDecimal monthlyPayment = monthlyPayment(amount, annualRate, termMonths);
@@ -55,7 +56,7 @@ public class SimulationService {
                 .setScale(2, RoundingMode.HALF_UP);
     }
 
-    private CustomerDto fetchCustomer(Long customerId) {
+    private CustomerDto fetchCustomer(UUID customerId) {
         try {
             ResponseEntity<CustomerDto> response = customersClient.findById(customerId);
             log.info("Customer {} served by instance {}", customerId, response.getHeaders().getFirst(CustomersClient.INSTANCE_HEADER));

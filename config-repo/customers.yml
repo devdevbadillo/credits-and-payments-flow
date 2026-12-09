@@ -6,6 +6,7 @@ spring:
   datasource:
     url: ${CUSTOMERS_DB_URL:jdbc:postgresql://localhost:5432/customers}
     username: customers_app
+    # No default on purpose: the password only comes from the environment.
     password: ${CUSTOMERS_DB_PASSWORD}
     hikari:
       maximum-pool-size: 5

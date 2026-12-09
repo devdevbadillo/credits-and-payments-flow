@@ -1,5 +1,6 @@
 package com.creditsandpayments.credits.client.customers;
 
+import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.service.annotation.GetExchange;
@@ -14,5 +15,5 @@ public interface CustomersClient {
     String INSTANCE_HEADER = "X-Instance";
 
     @GetExchange("/customers/{id}")
-    ResponseEntity<CustomerDto> findById(@PathVariable Long id);
+    ResponseEntity<CustomerDto> findById(@PathVariable UUID id);
 }

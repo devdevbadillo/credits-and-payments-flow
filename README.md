@@ -37,12 +37,16 @@ Published ports:
 | `8888` | Config Server (to inspect served configuration) |
 | `5432` | PostgreSQL (to connect from the IDE or a SQL client) |
 
-Try it:
+Try it. There is no seed data: first register a customer and take the `id` (a UUID) from the response, then simulate a credit for it:
 
 ```bash
+curl -X POST http://localhost:8080/customers \
+  -H "Content-Type: application/json" \
+  -d '{"fullName": "Ana López", "birthDate": "1990-05-12"}'
+
 curl -X POST http://localhost:8080/credits/simulations \
   -H "Content-Type: application/json" \
-  -d '{"customerId": 3, "amount": 100000, "termMonths": 12}'
+  -d '{"customerId": "<id from the previous response>", "amount": 100000, "termMonths": 12}'
 ```
 
 ## Configuration
