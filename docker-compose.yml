@@ -24,8 +24,8 @@ services:
       - "5432:5432"
     mem_limit: 512m
     environment:
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
-      - CUSTOMERS_DB_PASSWORD=${CUSTOMERS_DB_PASSWORD:?Set CUSTOMERS_DB_PASSWORD in .env (see .env.example)}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - CUSTOMERS_DB_PASSWORD=${CUSTOMERS_DB_PASSWORD}
     volumes:
       - postgres-data:/var/lib/postgresql
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
@@ -45,7 +45,7 @@ services:
       - CONFIG_SERVER_URL=http://config-server:8888
       - EUREKA_URL=http://discovery-server:8761/eureka/
       - CUSTOMERS_DB_URL=jdbc:postgresql://postgres:5432/customers
-      - CUSTOMERS_DB_PASSWORD=${CUSTOMERS_DB_PASSWORD:?Set CUSTOMERS_DB_PASSWORD in .env (see .env.example)}
+      - CUSTOMERS_DB_PASSWORD=${CUSTOMERS_DB_PASSWORD}
       - JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=60
 
   credits:
