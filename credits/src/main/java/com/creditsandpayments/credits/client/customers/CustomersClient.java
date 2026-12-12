@@ -14,6 +14,12 @@ public interface CustomersClient {
     /** Header with the port of the customers instance that served the request. */
     String INSTANCE_HEADER = "X-Instance";
 
-    @GetExchange("/customers/{id}")
+    /** Header that carries the version of the customers API contract a request expects. */
+    String API_VERSION_HEADER = "API-Version";
+
+    /**
+     * Version 1 of the contract: its {@code fullName} is all this service needs.
+     */
+    @GetExchange(url = "/customers/{id}", version = "1")
     ResponseEntity<CustomerDto> findById(@PathVariable UUID id);
 }

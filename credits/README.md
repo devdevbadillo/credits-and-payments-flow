@@ -52,7 +52,9 @@ Startup retries use Spring Retry and `spring-boot-starter-aspectj` (Spring Cloud
 
 | Dependency | How it is called | Used for |
 | --- | --- | --- |
-| `customers` | HTTP Interface (`@GetExchange`) over a `@LoadBalanced` `RestClient` with base URL `http://customers`, resolved through Eureka | Fetching the customer's name and validating that the customer exists |
+| `customers` | HTTP Interface (`@GetExchange`) over a `@LoadBalanced` `RestClient` with base URL `http://customers`, resolved through Eureka. Requests version `1` of the customers API in the `API-Version` header | Fetching the customer's name (`fullName`) and validating that the customer exists |
+
+`CustomerDto` declares only the fields this service uses; fields added to the customers response (such as `firstName` and `lastName`) are ignored.
 
 ## Endpoints
 
@@ -77,3 +79,4 @@ All errors use `ProblemDetail` (RFC 9457), following ADR-002. Failures of `custo
 
 - `SimulationServiceTest`: the payment calculation and the error translation, including that a `400` from `customers` is not translated.
 - `SimulationControllerTest`: standalone MockMvc for `200`, `400`, `422` and `503`, without a Spring context.
+- `CustomersClientTest`: the client sends `API-Version: 1` and ignores response fields it does not use, against `MockRestServiceServer`.

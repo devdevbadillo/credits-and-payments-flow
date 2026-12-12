@@ -5,3 +5,9 @@ spring:
   cloud:
     config:
       enabled: false
+  # Same as the main file: the API contract does not change in tests.
+  mvc:
+    apiversion:
+      use:
+        header: API-Version
+      default: "1"

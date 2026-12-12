@@ -30,19 +30,23 @@ public class CustomerService {
     }
 
     /**
-     * Onboards a customer who meets the minimum age.
+     * Onboards a customer known only by the full name.
      *
      * @throws UnderageCustomerException if the customer is younger than the minimum age
      */
     public Customer create(String fullName, LocalDate birthDate) {
-        int age = Period.between(birthDate, LocalDate.now(clock)).getYears();
-        int minimumAge = onboardingProperties.minimumAge();
-        if (age < minimumAge) {
-            throw new UnderageCustomerException(age, minimumAge);
-        }
-        Customer customer = Customer.generate(fullName, birthDate);
-        repository.save(customer);
-        return customer;
+        requireMinimumAge(birthDate);
+        return save(Customer.generate(fullName, birthDate));
+    }
+
+    /**
+     * Onboards a customer with first and last name.
+     *
+     * @throws UnderageCustomerException if the customer is younger than the minimum age
+     */
+    public Customer create(String firstName, String lastName, LocalDate birthDate) {
+        requireMinimumAge(birthDate);
+        return save(Customer.generate(firstName, lastName, birthDate));
     }
 
     /**
@@ -51,5 +55,18 @@ public class CustomerService {
     public Customer findById(UUID id) {
         return repository.findById(id)
                 .orElseThrow(() -> new CustomerNotFoundException(id));
+    }
+
+    private void requireMinimumAge(LocalDate birthDate) {
+        int age = Period.between(birthDate, LocalDate.now(clock)).getYears();
+        int minimumAge = onboardingProperties.minimumAge();
+        if (age < minimumAge) {
+            throw new UnderageCustomerException(age, minimumAge);
+        }
+    }
+
+    private Customer save(Customer customer) {
+        repository.save(customer);
+        return customer;
     }
 }

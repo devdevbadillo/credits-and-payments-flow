@@ -7,9 +7,15 @@ import java.util.UUID;
 /**
  * Customer representation exposed by the API.
  */
-public record CustomerResponse(UUID id, String fullName, LocalDate birthDate) {
+public record CustomerResponse(
+        UUID id,
+        String fullName,
+        String firstName,
+        String lastName,
+        LocalDate birthDate
+) {
 
     public static CustomerResponse from(Customer customer) {
-        return new CustomerResponse(customer.id(), customer.fullName(), customer.birthDate());
+        return new CustomerResponse(customer.id(), customer.fullName(), customer.firstName(), customer.lastName(), customer.birthDate());
     }
 }

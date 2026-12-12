@@ -4,6 +4,13 @@ spring:
   threads:
     virtual:
       enabled: true
+  mvc:
+    apiversion:
+      use:
+        header: API-Version
+      # Clients that send no header were written before versioning existed,
+      # against the contract that is now version 1. Never "the latest".
+      default: "1"
   config:
     import: configserver:${CONFIG_SERVER_URL:http://localhost:8888}
   cloud:

@@ -22,11 +22,13 @@ public class JdbcCustomerRepository implements CustomerRepository {
     @Override
     public void save(Customer customer) {
         jdbcClient.sql("""
-                        INSERT INTO customers (id, full_name, birth_date)
-                        VALUES (:id, :fullName, :birthDate)
+                        INSERT INTO customers (id, full_name, first_name, last_name, birth_date)
+                        VALUES (:id, :fullName, :firstName, :lastName, :birthDate)
                         """)
                 .param("id", customer.id())
                 .param("fullName", customer.fullName())
+                .param("firstName", customer.firstName())
+                .param("lastName", customer.lastName())
                 .param("birthDate", customer.birthDate())
                 .update();
     }
@@ -34,7 +36,7 @@ public class JdbcCustomerRepository implements CustomerRepository {
     @Override
     public Optional<Customer> findById(UUID id) {
         return jdbcClient.sql("""
-                        SELECT id, full_name, birth_date
+                        SELECT id, full_name, first_name, last_name, birth_date
                         FROM customers
                         WHERE id = :id
                         """)
@@ -44,6 +46,8 @@ public class JdbcCustomerRepository implements CustomerRepository {
                         return Optional.of(new Customer(
                                 rs.getObject("id", UUID.class),
                                 rs.getString("full_name"),
+                                rs.getString("first_name"),
+                                rs.getString("last_name"),
                                 rs.getObject("birth_date", LocalDate.class)));
                     }
                     return Optional.empty();

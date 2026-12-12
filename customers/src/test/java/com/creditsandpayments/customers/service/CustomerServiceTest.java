@@ -65,6 +65,25 @@ class CustomerServiceTest {
     }
 
     @Test
+    void createWithFirstAndLastNameSavesCustomerWithDerivedFullName() {
+        Customer customer = service.create("Mario", "Ruiz Paz", LocalDate.of(2000, 1, 15));
+
+        assertThat(customer.firstName()).isEqualTo("Mario");
+        assertThat(customer.lastName()).isEqualTo("Ruiz Paz");
+        assertThat(customer.fullName()).isEqualTo("Mario Ruiz Paz");
+        verify(repository).save(customer);
+    }
+
+    @Test
+    void createWithFirstAndLastNameAlsoAppliesMinimumAge() {
+        assertThatThrownBy(() -> service.create("Diego", "Paz", TODAY.minusYears(18).plusDays(1)))
+                .isInstanceOf(UnderageCustomerException.class)
+                .hasMessageContaining("17 years old");
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
     void findByIdReturnsStoredCustomer() {
         Customer stored = Customer.generate("Ana López", LocalDate.of(1990, 5, 12));
         when(repository.findById(stored.id())).thenReturn(Optional.of(stored));

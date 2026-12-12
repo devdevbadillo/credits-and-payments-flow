@@ -1,6 +1,7 @@
 package com.creditsandpayments.customers.controller;
 
-import com.creditsandpayments.customers.controller.request.CreateCustomerRequest;
+import com.creditsandpayments.customers.controller.request.CreateCustomerRequestV1;
+import com.creditsandpayments.customers.controller.request.CreateCustomerRequestV2;
 import com.creditsandpayments.customers.controller.response.CustomerResponse;
 import com.creditsandpayments.customers.model.Customer;
 import com.creditsandpayments.customers.service.CustomerService;
@@ -38,8 +39,8 @@ public class CustomerController {
         this.instancePort = instancePort;
     }
 
-    @PostMapping
-    public ResponseEntity<CustomerResponse> create(@Valid @RequestBody CreateCustomerRequest request) {
+    @PostMapping(version = "1")
+    public ResponseEntity<CustomerResponse> create(@Valid @RequestBody CreateCustomerRequestV1 request) {
         Customer customer = customerService.create(request.fullName(), request.birthDate());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
@@ -50,7 +51,19 @@ public class CustomerController {
                 .body(CustomerResponse.from(customer));
     }
 
-    @GetMapping("/{id}")
+    @PostMapping(version = "2")
+    public ResponseEntity<CustomerResponse> create(@Valid @RequestBody CreateCustomerRequestV2 request) {
+        Customer customer = customerService.create(request.firstName(), request.lastName(), request.birthDate());
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(customer.id())
+                .toUri();
+        return ResponseEntity.created(location)
+                .header(INSTANCE_HEADER, instancePort)
+                .body(CustomerResponse.from(customer));
+    }
+
+    @GetMapping(value = "/{id}", version = "1+")
     public ResponseEntity<CustomerResponse> findById(@PathVariable UUID id) {
         Customer customer = customerService.findById(id);
         return ResponseEntity.ok()
