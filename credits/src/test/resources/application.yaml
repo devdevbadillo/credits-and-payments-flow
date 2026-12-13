@@ -1,0 +1,8 @@
+# Replaces src/main/resources/application.yaml during tests:
+# no Config Server import, so tests do not depend on anything running on the machine.
+spring:
+  application:
+    name: credits
+  cloud:
+    config:
+      enabled: false

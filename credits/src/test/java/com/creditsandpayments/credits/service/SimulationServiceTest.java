@@ -36,7 +36,8 @@ class SimulationServiceTest {
     @BeforeEach
     void setUp() {
         customersClient = mock(CustomersClient.class);
-        service = new SimulationService(customersClient, new SimulationProperties(new BigDecimal("0.24")));
+        service = new SimulationService(
+                new CustomerLookup(customersClient), new SimulationProperties(new BigDecimal("0.24")));
         when(customersClient.findById(CUSTOMER_ID)).thenReturn(ResponseEntity.ok()
                 .header(CustomersClient.INSTANCE_HEADER, "8081")
                 .body(new CustomerDto(CUSTOMER_ID, "Ana López")));
