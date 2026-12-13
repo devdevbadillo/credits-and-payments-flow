@@ -79,6 +79,12 @@ Outside containers, every one of these falls back to a `localhost` default, so s
 - **Virtual threads are enabled in every service** (`spring.threads.virtual.enabled: true` in each service's local configuration). Java 25 is required for this: since Java 24, blocking inside `synchronized` no longer pins the virtual thread to its carrier (see ADR-005).
 - Pinning is not fully gone: class initialization and native code still pin. The JFR event `jdk.VirtualThreadPinned` detects it.
 
+## API versioning
+
+- APIs are versioned with the `API-Version` header, using Spring's built-in support. A request without the header is served as version `1` (see ADR-007).
+- Only incompatible changes get a new version. Endpoints that did not change serve every version (`version = "1+"`).
+- Contract and schema changes follow expand/contract: migrations only add, and a new version is announced only when every instance knows it.
+
 ## Architecture decision records
 
 | ADR | Decision |
@@ -89,3 +95,4 @@ Outside containers, every one of these falls back to a `localhost` default, so s
 | ADR-004 | Configuration and startup strategy in containers |
 | ADR-005 | Java 25 and virtual threads in every service |
 | ADR-006 | Database per service and cross-service data conventions |
+| ADR-007 | API versioning and contract evolution |
