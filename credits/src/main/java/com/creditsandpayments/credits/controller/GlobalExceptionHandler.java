@@ -1,6 +1,8 @@
 package com.creditsandpayments.credits.controller;
 
+import com.creditsandpayments.credits.service.exception.ApplicationVersionMismatchException;
 import com.creditsandpayments.credits.service.exception.CreditApplicationNotFoundException;
+import com.creditsandpayments.credits.service.exception.InvalidStatusTransitionException;
 import com.creditsandpayments.credits.service.exception.CustomerNotFoundException;
 import com.creditsandpayments.credits.service.exception.CustomersUnavailableException;
 import org.slf4j.Logger;
@@ -33,5 +35,20 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(CreditApplicationNotFoundException.class)
     private ProblemDetail handleCreditApplicationNotFoundException(CreditApplicationNotFoundException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidStatusTransitionException.class)
+    private ProblemDetail handleInvalidStatusTransitionException(InvalidStatusTransitionException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(ApplicationVersionMismatchException.class)
+    private ProblemDetail handleApplicationVersionMismatchException(ApplicationVersionMismatchException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.PRECONDITION_FAILED, ex.getMessage());
+    }
+
+    @ExceptionHandler(MissingIfMatchException.class)
+    private ProblemDetail handleMissingIfMatchException(MissingIfMatchException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.PRECONDITION_REQUIRED, ex.getMessage());
     }
 }
