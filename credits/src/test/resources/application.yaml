@@ -6,3 +6,11 @@ spring:
   cloud:
     config:
       enabled: false
+  http:
+    clients:
+      connect-timeout: 1s
+      read-timeout: 2s
+
+credits:
+  outbound-http:
+    connection-request-timeout: 500ms

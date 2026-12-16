@@ -1,6 +1,8 @@
 credits:
   simulation:
     annual-rate: 0.24
+  outbound-http:
+    connection-request-timeout: 500ms
 
 spring:
   datasource:
@@ -10,3 +12,7 @@ spring:
     password: ${CREDITS_DB_PASSWORD}
     hikari:
       maximum-pool-size: 5
+  http:
+    clients:
+      connect-timeout: 1s
+      read-timeout: 2s
